@@ -46,7 +46,7 @@ footer{color:var(--muted);font-size:.86rem;padding:0 0 30px}
 <body>
 <header><div class="wrap">
 <h1>BriefCheck</h1>
-<p>Client ka vague message paste karo — English, Hinglish ya Hindi. BriefCheck alag karega: kya <b>confirm</b> hai, kya <b>unclear</b> hai, aur kya <b>missing</b> hai. Jo client ne kaha hi nahi, wo invent nahi hoga.</p>
+<p>Client ka vague message paste karo — English, Hinglish ya Hindi. BriefCheck ek deterministic, quote-grounded brief checker hai — alag karega: kya <b>confirm</b> hai, kya <b>unclear</b> hai, aur kya <b>missing</b> hai. Jo client ne kaha hi nahi, wo invent nahi hoga.</p>
 <span class="badge">BuildX / CodeWarriors India 2026 · Round 2 build · Team abhiyadavj2006</span>
 </div></header>
 
@@ -137,7 +137,15 @@ var BriefCheck = (function(){
     s = String(s||"").replace(/[०-९]/g,function(d){return DEV_DIGITS[d]||d;});
     var out = s.toLowerCase();
     HINDI_MAP.forEach(function(p){ out = out.replace(p[0], p[1]); });
-    return out.replace(/[’']/g,"'");
+    out = out.replace(/[’']/g,"'");
+    /* Hinglish spelling variants -> canonical, for matching only (evidence keeps original) */
+    out = out.replace(/\b(nahin|nhi|nai|nahi+)\b/g,"nahi")
+             .replace(/\b(chaiye|chahie|chahiyee)\b/g,"chahiye")
+             .replace(/\b(krna|karnaa)\b/g,"karna")
+             .replace(/\b(accha|acha|achchha)\b/g,"achha")
+             .replace(/\b(bahut|bohot|bahot)\b/g,"bahut")
+             .replace(/\b(jaldi|jaldii|jaldee)\b/g,"jaldi");
+    return out;
   }
   function sentences(text){
     return String(text||"").split(/(?<=[.!?\n])\s+|\n+/).map(function(x){return x.trim();}).filter(Boolean);
@@ -150,7 +158,9 @@ var BriefCheck = (function(){
     ["Content writing", /\b(content writing|blog writing|copywriting|article likh)/, "deliverable"],
     ["Video / reel editing", /\b(video edit|reel|youtube video|video banana)/, "deliverable"],
     ["Online ordering", /\b(online order|order online|ordering|order kar|order ho)/, "feature"],
-    ["Online payment", /\b(online payment|payment gateway|upi|razorpay|pay online|card payment)/, "feature"],
+    ["Online payment", /\b(online payment|payment gateway|razorpay|pay online|card payment)/, "feature"],
+    ["UPI QR payment", /\b(upi( qr)?|qr code se payment|qr payment)/, "feature"],
+    ["Guest checkout", /\b(guest checkout|bina login order|bina account order)/, "feature"],
     ["Cash on delivery", /\b(cash on delivery|\bcod\b)/, "feature"],
     ["Login / user accounts", /\b(login|sign ?up|user account|registration)/, "feature"],
     ["Booking / appointment", /\b(booking|appointment|slot book|table book)/, "feature"],
@@ -180,7 +190,21 @@ var BriefCheck = (function(){
     ["badhiya / achha sa", /\b(badhiya|achha sa|accha sa|sundar|premium look|best quality)\b/, "Quality ka level example se confirm karo — screenshot/link maango."],
     ["sab kuch / everything", /\b(sab kuch|everything|all features|sab feature)\b/, "“Sab kuch” scope ko unlimited bana deta hai — list me todkar confirm karo."],
     ["chhota sa kaam", /\b(chhota sa|chota sa|small work|bas itna sa)\b/, "Chhota kaam aksar bada nikalta hai — deliverables gin kar likho."],
-    ["jaisa dusro ka hai", /\b(jaisa .{0,20}ka hai|same as|us type ka|waisa hi)\b/, "Reference ka link/screenshot maango; bina dekhe copy guess hogi."]
+    ["jaisa dusro ka hai", /\b(jaisa .{0,20}ka hai|same as|us type ka|waisa hi)\b/, "Reference ka link/screenshot maango; bina dekhe copy guess hogi."],
+    ["just / quick / small tweak", /\b(just|quick (one|thing|change)|small tweak|chhota (sa )?change|bas ek minute)\b/, "“Just/quick” aksar bada kaam hota hai — exact change likhkar confirm karo."],
+    ["make it pop / professional look", /\b(make it pop|professional look|modern look|clean look|premium feel)\b/, "Look ka matlab example se confirm karo — pasandeeda site ka link maango."],
+    ["I'll know it when I see it", /\b(know it when i see it|dekh kar bata dunga|dekh ke bataunga|pasand aaya to)\b/, "Bina reference ke revision loop chalega — pehle 2-3 example pasand karwao."],
+    ["like Facebook/Amazon", /\b(like (facebook|amazon|instagram|flipkart|zomato|swiggy)|(facebook|amazon|instagram) jaisa)\b/, "Badi app jaisa matlab kaunsa exact feature, kitne users ke liye? Launch ke 2 feature chuno."],
+    ["flexible budget", /\b(flexible budget|budget flexible|budget ka issue nahi|paise ki tension nahi)\b/, "Flexible matlab upper limit kya hai? Range likhkar confirm karo."],
+    ["ongoing support", /\b(ongoing support|support milta rahe|hamesha support|lifetime support)\b/, "Support me kya-kya, response time kitna, mahine ki limit aur end date kya hai?"],
+    ["reasonable revisions", /\b(reasonable revisions?|jitne revision lage|revision to honge hi)\b/, "Revision rounds ki sankhya likho — ek round matlab ek consolidated feedback list."],
+    ["same as last time", /\b(same as last time|pichli baar jaisa|pehle jaisa hi)\b/, "Pichli baar ka exact scope kya tha? Wahi list dobara confirm karo."],
+    ["bas chhota sa kaam hai", /\b(bas chhota sa kaam|chhota sa kaam hai|kaam to chhota hai)\b/, "Chhota kaam bhi deliverables me gin kar likho, warna scope badhega."],
+    ["same to same copy", /\b(same to same|bilkul copy|hu-?ba-?hu)\b/, "Copy matlab design, content ya feature? Copyright risk bhi confirm karo."],
+    ["payment baad me (payment risk)", /\b(payment baad me|paise baad me|payment bad me|kaam ke baad payment|pehle kaam phir payment)\b/, "Payment baad me = risk. Advance % aur payment date pehle likhkar confirm karo."],
+    ["achha sa / normal sa", /\b(achha sa|normal sa|theek thaak sa|badya sa)\b/, "“Achha sa” ka level example se tay karo, warna pasand-na-pasand chalti rahegi."],
+    ["we might also want / baad me shayad", /\b(we might also|shayad baad me|baad me shayad|ho sakta hai baad me)\b/, "Ye is phase me hai, phase-two me, ya excluded? Teeno me se ek likho."],
+    ["everyone is our audience", /\b(everyone is|sab ke liye hai|sab log|har koi)\b/, "Sab ke liye matlab kisi ke liye nahi — sabse main customer kaun hai?"]
   ];
   function findEvidence(sents, normSents, re){
     for(var i=0;i<normSents.length;i++){ if(re.test(normSents[i])) return sents[i]; }
@@ -189,6 +213,18 @@ var BriefCheck = (function(){
   function isNegated(norm, idx, len){
     var before = norm.slice(Math.max(0, idx-40), idx);
     var after  = norm.slice(idx+len, idx+len+30);
+    /* pseudo-negation: "not only website, app bhi", "no problem", "sirf website nahi, app bhi" */
+    if(/\bnot only\b[^.;]*$/.test(before)) return false;
+    if(/\bno problem\b/.test(before)) before = before.replace(/\bno problem\b/g,"ok");
+    if(/^\s*(nahi|nahin)\b/.test(after) && /\b(sirf|only)\b[^.;]*$/.test(before) &&
+       /\bbhi\b/.test(norm.slice(idx+len, idx+len+60))) return false;
+    /* termination: negation scope ends at lekin/but/par */
+    var term = Math.max(before.lastIndexOf(" lekin "), before.lastIndexOf(" but "),
+                        before.lastIndexOf(" par "), before.lastIndexOf(" magar "));
+    if(term>-1) before = before.slice(term+1);
+    /* clause boundary: "gateway nahi, sirf UPI QR chahiye" — negation does not cross comma into new clause */
+    var comma = Math.max(before.lastIndexOf(","), before.lastIndexOf(";"));
+    if(comma>-1 && before.slice(comma+1).trim().length<15) before = before.slice(comma+1);
     if(/\b(nahi|nahin|mat|no|not|never|don't|dont|do not|bina|without|skip)\b[^.;]*$/.test(before)) return true;
     if(/^\s*(nahi|nahin|mat|band|hata|remove|skip)\b/.test(after)) return true;
     if(/\b(chahiye nahi|nahi chahiye|mat dalna|mat lagana|mat banana|nahi dalna)\b/.test(norm.slice(Math.max(0,idx-10), idx+len+25))) return true;
@@ -291,15 +327,24 @@ var BriefCheck = (function(){
       conflicts.push({label:"Jaldi bhi, “no rush” bhi", why:"Deadline ek hi ho sakti hai — exact date poochho.", evidence:""});
     if(has(/\b(sasta|budget kam|cheap)\b/) && has(/\b(premium|best quality|sab kuch|unlimited)\b/))
       conflicts.push({label:"Budget kam + premium/sab kuch", why:"Kam budget me premium scope nahi aata — pehle kya cut hoga, ye tay karo.", evidence:""});
-    if(seenPos["Online ordering"] && !seenPos["Online payment"] && !seenPos["Cash on delivery"] && !seenNeg["Online payment"])
+    if(seenPos["Online ordering"] && !seenPos["Online payment"] && !seenPos["UPI QR payment"] && !seenPos["Cash on delivery"] && !seenNeg["Online payment"])
       missing.push({key:"paymethod", label:"Order ka payment kaise hoga?", why:"Online order hai par payment ka tareeka nahi bola gaya — UPI, card, ya cash on delivery?"});
-    if(seenNeg["Online payment"] && seenPos["Online ordering"])
+    if(seenNeg["Online payment"] && seenPos["Online ordering"] && !seenPos["UPI QR payment"] && !seenPos["Cash on delivery"])
       conflicts.push({label:"Online order hai, online payment mana hai", why:"To payment cash/WhatsApp par hoga? Confirm karke brief me likho.", evidence:""});
     if(has(/\bunlimited\b/) && has(/\b(sasta|budget kam|fixed budget)\b/))
       conflicts.push({label:"Unlimited + fixed/kam budget", why:"Unlimited kaam fixed price me nahi hota — limit likho.", evidence:""});
+    /* objective + audience — every brief framework puts these first */
+    var hasObjective = has(/\b(badhana|badhaye|increase|grow|growth|more sales|sales badh|leads?|enquir(y|ies) badh|booking badh|order badh|bikri|sell more|bechna hai|customers? (laana|badha)|reach badh|visibility|brand awareness|pehchan banana|zyada (customer|order|call|booking))\b/);
+    var hasAudience = has(/\b(customers?|students?|patients?|gaon|sheher|mahila|women|bachche|parents|dukandaar|shopkeepers?|kisan|farmers?|youth|families|parivar|audience|target customer|main customer)\b/);
+    if(hasObjective) confirmed.push({label:"Objective mentioned (goal/outcome)", kind:"constraint",
+      evidence:findEvidence(sents,normSents,/(badhana|increase|grow|leads|bikri|sell|visibility|pehchan|zyada)/)});
+    if(hasAudience) confirmed.push({label:"Audience mentioned (kiske liye)", kind:"constraint",
+      evidence:findEvidence(sents,normSents,/(customers?|students?|patients?|gaon|sheher|mahila|kisan|parivar|audience)/)});
     /* missing core decisions */
     var deliverables = confirmed.filter(function(c){return c.kind==="deliverable";});
     if(!deliverables.length) missing.push({key:"deliverable", label:"Banana kya hai — website, app, design, content?", why:"Deliverable hi clear nahi, to quote banana guess hoga."});
+    if(!hasObjective) missing.push({key:"objective", label:"Isse kya hona chahiye — call, booking, order, enquiry?", why:"Goal clear nahi to design/feature ke faisle guess honge; success kis se napenge?"});
+    if(!hasAudience) missing.push({key:"audience", label:"Ye kiske liye hai — sabse main customer kaun hai?", why:"Audience clear nahi to language, design aur feature sab guess hoga."});
     if(!budget) missing.push({key:"budget", label:"Budget kitna hai (figure me)?", why:"“Kam hai” se price nahi banta; range bhi chalegi."});
     if(!dl) missing.push({key:"deadline", label:"Exact deadline kya hai (date)?", why:"“Jaldi” date nahi hoti; late ka jhagda yahi se hota hai."});
     if(!has(/\b(main dunga|main dungi|hum denge|content ready|photos ready|text ready|material ready|data dunga)\b/) && !has(/\b(content|photos?|text|material)\b[^.]{0,25}\b(aap|tum|khud)\b/))
@@ -309,10 +354,12 @@ var BriefCheck = (function(){
     TYPE_QUESTIONS[type].forEach(function(q){
       if(missing.some(function(x){return x.key===q[0];})) return;
       if(q[0]==="pages"&&pagesM) return;
+      if(q[0]==="content"&&!missing.some(function(x){return x.key==="content";})&&has(/\b(main dunga|main dungi|hum denge|content ready|photos ready)\b/)) return;
+      if(q[0]==="domain"&&seenPos["Domain + hosting setup"]) return;
       missing.push({key:q[0], label:q[1], why:q[2]});
     });
     /* questions: blocking first, cap 6 */
-    var order=["deliverable","budget","deadline","paymethod","content","approver"];
+    var order=["deliverable","budget","deadline","objective","audience","paymethod","content","approver"];
     var sorted = missing.slice().sort(function(a,b){
       var ia=order.indexOf(a.key), ib=order.indexOf(b.key);
       return (ia<0?99:ia)-(ib<0?99:ib);
@@ -321,7 +368,7 @@ var BriefCheck = (function(){
       return {n:i+1, text:m.label, why:m.why, level: order.indexOf(m.key)>-1&&order.indexOf(m.key)<4 ? "Blocking" : (i<4?"Important":"Nice-to-have")};
     });
     /* readiness */
-    var checks=[deliverables.length>0, !!budget, !!dl, !!pagesM||type==="design"||type==="content",
+    var checks=[deliverables.length>0, !!budget, !!dl, hasObjective, hasAudience, !!pagesM||type==="design"||type==="content",
       !missing.some(function(m){return m.key==="content";}),
       !missing.some(function(m){return m.key==="approver";}),
       conflicts.length===0, unclear.length<=1];
@@ -379,7 +426,7 @@ var SAMPLES=[
  ["Blog nahi chahiye","Ek website banana hai coaching ke liye. Blog nahi chahiye, gallery mat dalna. Contact form aur WhatsApp chat button chahiye. Budget ₹15,000 hai, 2 hafte me chahiye."],
  ["Hindi (Devanagari)","मुझे दुकान के लिए वेबसाइट चाहिए। ऑनलाइन ऑर्डर भी हो जाए। बजट कम है, जल्दी चाहिए। ब्लॉग नहीं चाहिए।"],
  ["Contradiction","Premium website chahiye, sab kuch ho, unlimited pages, lekin budget kam hai sasta wala. ASAP chahiye par koi jaldi nahi, aaram se karna. Online order hoga lekin online payment nahi chahiye."],
- ["Clear request","5 page ki website chahiye clinic ke liye: home, about, services, gallery, contact form. Budget ₹25,000, deadline 10 din. Content aur photos main dunga. Final approve main hi karunga. Domain hosting bhi setup karna hai."]
+ ["Clear request","5 page ki website chahiye clinic ke liye, patients ke liye hai, enquiry badhana hai: home, about, services, gallery, contact form. Budget ₹25,000, deadline 10 din. Content aur photos main dunga. Final approve main hi karunga. Domain hosting bhi setup karna hai."]
 ];
 var state={r:null, confA:[], rejA:[], answers:[]};
 SAMPLES.forEach(function(s){
