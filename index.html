@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BriefCheck — Vague request se clear brief | BuildX Round 2</title>
+<meta name="description" content="Paste a vague client request (English, Hinglish or Hindi). BriefCheck separates confirmed requirements, unclear wording and missing decisions — with the client's own words as evidence. Nothing is invented.">
+<style>
+:root{--ink:#17202b;--muted:#5b6b7c;--line:#dbe3ec;--bg:#f4f7fb;--card:#fff;--brand:#0b6e4f;--brand2:#0a4d8f;--ok:#0b6e4f;--warn:#9a6a00;--bad:#b3261e;--chip:#eef4ff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+header{background:linear-gradient(120deg,#073b2c,#0a4d8f);color:#fff;padding:22px 16px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px}
+header h1{margin:0;font-size:1.7rem}header p{margin:6px 0 0;opacity:.92;max-width:760px}
+.badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:2px 10px;font-size:.78rem;margin-top:10px}
+main{padding:18px 0 40px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(16,42,67,.06)}
+.card h2{margin:0 0 10px;font-size:1.05rem}.card h3{margin:16px 0 8px;font-size:.95rem}
+textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;background:#fff}
+textarea{min-height:150px;resize:vertical}
+#briefOut{min-height:230px;font-family:ui-monospace,Consolas,monospace;font-size:.88rem}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;cursor:pointer;min-height:44px}
+button:hover{border-color:#9fb3c8}.primary{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}
+.small{padding:5px 10px;min-height:36px;font-size:.85rem}
+.samples{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.samples button{background:var(--chip);border-color:#c9dcff;font-size:.85rem}
+.score{display:flex;align-items:center;gap:14px}
+.ring{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.25rem;color:#fff;flex:none;background:conic-gradient(var(--brand) 0deg,#d7e0ea 0deg)}
+.ring span{background:#fff;color:var(--ink);width:64px;height:64px;border-radius:50%;display:grid;place-items:center}
+ul.clean{list-style:none;margin:0;padding:0}ul.clean li{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:0 0 8px}
+.ev{color:var(--muted);font-size:.86rem;display:block;margin-top:2px}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:1px}
+.t-ok{background:#e2f2ea;color:var(--ok)}.t-warn{background:#fdf0d3;color:var(--warn)}.t-bad{background:#fbe4e2;color:var(--bad)}.t-info{background:var(--chip);color:var(--brand2)}.t-no{background:#eceff3;color:#445}
+.empty{color:var(--muted);font-size:.92rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.check li{display:flex;gap:9px;align-items:flex-start}.check input{width:20px;height:20px;margin-top:2px;flex:none}
+.qwhy{color:var(--muted);font-size:.86rem;display:block}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600}
+footer{color:var(--muted);font-size:.86rem;padding:0 0 30px}
+.hidden{display:none!important}
+.notice{background:#fff8e6;border:1px solid #eed9a0;border-radius:10px;padding:10px 12px;font-size:.9rem}
+@media print{body{background:#fff}header,.no-print,footer{display:none!important}.grid{display:block}.card{border:none;box-shadow:none;padding:0}#resultsCard{display:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>BriefCheck</h1>
+<p>Client ka vague message paste karo — English, Hinglish ya Hindi. BriefCheck alag karega: kya <b>confirm</b> hai, kya <b>unclear</b> hai, aur kya <b>missing</b> hai. Jo client ne kaha hi nahi, wo invent nahi hoga.</p>
+<span class="badge">BuildX / CodeWarriors India 2026 · Round 2 build · Team abhiyadavj2006</span>
+</div></header>
+
+<main class="wrap">
+<section id="clientMode" class="card hidden" aria-live="polite"></section>
+
+<div class="grid" id="appGrid">
+<section class="card no-print" aria-label="Client request input">
+<h2>1 · Client ka request paste karo</h2>
+<div class="samples" id="samples"></div>
+<textarea id="input" placeholder="Example: Bhaiya ek website chahiye bakery ke liye, modern si, online order bhi ho jaye, jaldi chahiye, budget kam hai."></textarea>
+<div class="row">
+<button class="primary" id="analyseBtn">Brief banao</button>
+<button id="clearBtn">Clear</button>
+</div>
+<p class="empty">Sab kuch aapke browser me hota hai — koi server, koi login, client ka chat kahin upload nahi hota.</p>
+<details>
+<summary>Client ke jawab import karo</summary>
+<p class="empty">Client-answer link se mila code ya link yahan paste karo; jawab brief me jud jayenge.</p>
+<input type="text" id="importBox" placeholder="Answer code / link paste karo">
+<div class="row"><button class="small" id="importBtn">Jawab jodo</button></div>
+</details>
+</section>
+
+<section class="card" id="resultsCard" aria-label="Analysis results">
+<h2>2 · Review — confirm / unclear / missing</h2>
+<div class="score"><div class="ring" id="ring"><span id="scoreNum">–</span></div>
+<div><b id="scoreLine">Request paste karke “Brief banao” dabao.</b><div class="empty" id="scoreSub"></div></div></div>
+
+<h3>✅ Confirmed — client ne khud kaha</h3><ul class="clean" id="confirmed"></ul>
+<h3>🚫 Not wanted — client ne mana kiya</h3><ul class="clean" id="notWanted"></ul>
+<h3>⚠️ Unclear — shabd hain, faisla nahi</h3><ul class="clean" id="unclear"></ul>
+<h3>❓ Missing — faisla abhi baki hai</h3><ul class="clean" id="missing"></ul>
+<h3>🔀 Contradictions — baatein takra rahi hain</h3><ul class="clean" id="conflicts"></ul>
+
+<h3>📌 Assumption log — suggestion hai, fact nahi</h3>
+<p class="empty">Har suggestion ko Confirm ya Reject karo. Confirm kiya hua brief me jayega, reject kiya hua out-of-scope me. Kuch bhi chup-chaap assume nahi hota.</p>
+<ul class="clean" id="assumptions"></ul>
+
+<h3>💬 Client se poochho — priority order me</h3>
+<ul class="clean" id="questions"></ul>
+<div class="row no-print">
+<button class="small" id="copyQuestions">Questions copy karo (WhatsApp-ready)</button>
+<button class="small" id="shareLink">Client-answer link banao</button>
+</div>
+<input type="text" id="shareBox" class="hidden" readonly aria-label="Shareable client answer link">
+</section>
+
+<section class="card" id="briefCard" aria-label="Draft brief">
+<h2>3 · Draft brief — edit karo, copy karo</h2>
+<textarea id="briefOut" placeholder="Brief yahan banega. Har line edit kar sakte ho."></textarea>
+<div class="row no-print">
+<button class="small primary" id="copyBrief">Brief copy karo</button>
+<button class="small" id="printBtn">One-page print / PDF</button>
+</div>
+<h3>Deliverables checklist</h3>
+<ul class="clean check" id="checklist"></ul>
+</section>
+
+<section class="card no-print" aria-label="Original request">
+<h2>Original request (evidence)</h2>
+<p class="empty">Har confirmed point ke saath client ke exact shabd quote hote hain — khud check kar sakte ho ki kuch invent to nahi hua.</p>
+<div id="original" class="notice">—</div>
+</section>
+</div>
+</main>
+<footer class="wrap">BriefCheck · BuildX Round 2 ke build window (20–23 Dec 2026) me fresh banaya gaya. Disclosure: isi problem par pehle ka ek prototype (BriefReady, CodeAstra Top 50) maujood hai; uska code yahan use nahi hua — sirf research aur seekh reuse hui hai. Rule-based engine, koi AI guessing nahi.</footer>
+
+<script id="engine">
+"use strict";
+/* BriefCheck engine — deterministic rules, evidence-locked.
+   A point is "Confirmed" only when the client's own words match it.
+   Negated items go to Not Wanted and never to Confirmed/checklist. */
+var BriefCheck = (function(){
+  var DEV_DIGITS = {"०":"0","१":"1","२":"2","३":"3","४":"4","५":"5","६":"6","७":"7","८":"8","९":"9"};
+  var HINDI_MAP = [
+    [/वेबसाइट/g,"website"],[/ऐप/g,"app"],[/दुकान/g,"shop"],[/चाहिए/g,"chahiye"],[/नहीं/g,"nahi"],
+    [/मत/g,"mat"],[/जल्दी/g,"jaldi"],[/सस्ता/g,"sasta"],[/बजट/g,"budget"],[/कम/g,"kam"],
+    [/ऑनलाइन/g,"online"],[/ऑर्डर/g,"order"],[/भुगतान/g,"payment"],[/पैसे/g,"paise"],
+    [/दिन/g,"din"],[/हफ्ते/g,"hafte"],[/हफ़्ते/g,"hafte"],[/महीने/g,"mahine"],[/कल/g,"kal"],
+    [/फोटो/g,"photo"],[/गैलरी/g,"gallery"],[/ब्लॉग/g,"blog"],[/लोगो/g,"logo"],
+    [/पेज/g,"page"],[/घर/g,"ghar"],[/खाना/g,"khana"],[/मेनू/g,"menu"],[/बुकिंग/g,"booking"],
+    [/लॉगिन/g,"login"],[/डिलीवरी/g,"delivery"],[/अच्छा/g,"achha"],[/बढ़िया/g,"badhiya"],
+    [/सुंदर/g,"sundar"],[/आसान/g,"aasan"],[/सरल/g,"simple"],[/के लिए/g,"ke liye"],
+    [/भी/g,"bhi"],[/और/g,"aur"],[/हो/g,"ho"],[/जाए/g,"jaye"],[/मुझे/g,"mujhe"],[/एक/g,"ek"]
+  ];
+  function normalize(s){
+    s = String(s||"").replace(/[०-९]/g,function(d){return DEV_DIGITS[d]||d;});
+    var out = s.toLowerCase();
+    HINDI_MAP.forEach(function(p){ out = out.replace(p[0], p[1]); });
+    return out.replace(/[’']/g,"'");
+  }
+  function sentences(text){
+    return String(text||"").split(/(?<=[.!?\n])\s+|\n+/).map(function(x){return x.trim();}).filter(Boolean);
+  }
+  /* deliverable / feature dictionary: [label, regex on normalized text, kind] */
+  var ITEMS = [
+    ["Website", /\b(website|web ?site|site banana|site chahiye)\b/, "deliverable"],
+    ["Mobile app", /\b(mobile app|android app|ios app|\bapp\b)/, "deliverable"],
+    ["Logo / branding design", /\b(logo|branding|brand identity)\b/, "deliverable"],
+    ["Content writing", /\b(content writing|blog writing|copywriting|article likh)/, "deliverable"],
+    ["Video / reel editing", /\b(video edit|reel|youtube video|video banana)/, "deliverable"],
+    ["Online ordering", /\b(online order|order online|ordering|order kar|order ho)/, "feature"],
+    ["Online payment", /\b(online payment|payment gateway|upi|razorpay|pay online|card payment)/, "feature"],
+    ["Cash on delivery", /\b(cash on delivery|\bcod\b)/, "feature"],
+    ["Login / user accounts", /\b(login|sign ?up|user account|registration)/, "feature"],
+    ["Booking / appointment", /\b(booking|appointment|slot book|table book)/, "feature"],
+    ["Photo gallery", /\b(gallery|photo gallery|photos? section)/, "feature"],
+    ["Blog section", /\b(blog)\b/, "feature"],
+    ["Contact form", /\b(contact form|enquiry form|inquiry form|form bhar)/, "feature"],
+    ["WhatsApp chat button", /\b(whatsapp (chat|button|par order|se order)|chat button)/, "feature"],
+    ["Home delivery", /\b(home delivery|delivery service|deliver kar)/, "feature"],
+    ["Admin panel", /\b(admin panel|admin dashboard|backend panel)/, "feature"],
+    ["Search", /\b(search (bar|feature|option)|khoj)/, "feature"],
+    ["Reviews / ratings", /\b(reviews?|ratings?|testimonials?)/, "feature"],
+    ["Google Maps / location", /\b(google maps?|map par|location dikha)/, "feature"],
+    ["Menu / price list", /\b(menu|price list|rate list)/, "feature"],
+    ["Hindi + English (multilingual)", /\b(hindi (aur|and|\+) english|multilingual|do bhasha|both languages)/, "feature"],
+    ["SEO", /\b(seo|google par upar|google search me aaye)/, "feature"],
+    ["Domain + hosting setup", /\b(domain|hosting)/, "feature"],
+    ["Maintenance / support", /\b(maintenance|support chahiye|update karte rehna)/, "feature"],
+    ["Push notifications", /\b(push notification|notifications? bhejna)/, "feature"],
+    ["E-commerce store", /\b(e-?commerce|online store|online dukaan|online shop)/, "deliverable"]
+  ];
+  var NEG = /\b(nahi|nahin|mat|no|not|never|don't|dont|do not|bina|without|skip|remove|hata do|band)\b/;
+  var VAGUE = [
+    ["modern", /\bmodern\b/, "“Modern” ka matlab har client ke liye alag hai — example site/link maango."],
+    ["simple / aasan", /\b(simple|aasan|saral)\b/, "Simple matlab kam pages, kam features, ya saaf design? Confirm karo."],
+    ["jaldi / ASAP", /\b(jaldi|asap|urgent|turant|fast chahiye)\b/, "Jaldi = kitne din? Exact date maango, warna deadline guess hogi."],
+    ["sasta / budget kam", /\b(sasta|budget kam|kam budget|cheap|low budget|budget tight)\b/, "Budget kam matlab kitna? Figure ke bina quote guess hoga."],
+    ["badhiya / achha sa", /\b(badhiya|achha sa|accha sa|sundar|premium look|best quality)\b/, "Quality ka level example se confirm karo — screenshot/link maango."],
+    ["sab kuch / everything", /\b(sab kuch|everything|all features|sab feature)\b/, "“Sab kuch” scope ko unlimited bana deta hai — list me todkar confirm karo."],
+    ["chhota sa kaam", /\b(chhota sa|chota sa|small work|bas itna sa)\b/, "Chhota kaam aksar bada nikalta hai — deliverables gin kar likho."],
+    ["jaisa dusro ka hai", /\b(jaisa .{0,20}ka hai|same as|us type ka|waisa hi)\b/, "Reference ka link/screenshot maango; bina dekhe copy guess hogi."]
+  ];
+  function findEvidence(sents, normSents, re){
+    for(var i=0;i<normSents.length;i++){ if(re.test(normSents[i])) return sents[i]; }
+    return "";
+  }
+  function isNegated(norm, idx, len){
+    var before = norm.slice(Math.max(0, idx-40), idx);
+    var after  = norm.slice(idx+len, idx+len+30);
+    if(/\b(nahi|nahin|mat|no|not|never|don't|dont|do not|bina|without|skip)\b[^.;]*$/.test(before)) return true;
+    if(/^\s*(nahi|nahin|mat|band|hata|remove|skip)\b/.test(after)) return true;
+    if(/\b(chahiye nahi|nahi chahiye|mat dalna|mat lagana|mat banana|nahi dalna)\b/.test(norm.slice(Math.max(0,idx-10), idx+len+25))) return true;
+    return false;
+  }
+  function money(norm){
+    var m, out=null;
+    m = norm.match(/(?:₹|rs\.?|inr|rupees?)\s*([\d,]+(?:\.\d+)?)\s*(lakh|lac|hazar|k)?/);
+    if(!m) m = norm.match(/\b([\d,]+(?:\.\d+)?)\s*(lakh|lac|hazar)\b/);
+    if(!m) m = norm.match(/budget[^.]{0,20}?([\d,]{3,})/);
+    if(m){
+      var n = parseFloat(String(m[1]).replace(/,/g,""));
+      if(m[2]==="lakh"||m[2]==="lac") n*=100000;
+      else if(m[2]==="hazar"||m[2]==="k") n*=1000;
+      if(n>0) out = Math.round(n);
+    }
+    return out;
+  }
+  function deadline(norm){
+    var m = norm.match(/\b(\d+)\s*(din|days?|hafte|weeks?|mahine|months?)\b/);
+    if(m){
+      var n=+m[1], unit=m[2];
+      var days = /din|day/.test(unit)?n:/hafte|week/.test(unit)?n*7:n*30;
+      return {text:n+" "+unit, days:days};
+    }
+    m = norm.match(/\b(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?\b/);
+    if(m) return {text:m[0], days:null};
+    if(/\bkal tak\b|\btomorrow\b/.test(norm)) return {text:"kal tak", days:1};
+    return null;
+  }
+  var TYPE_QUESTIONS = {
+    website:[
+      ["pages","Kitne pages honge aur har page par kya hoga?","Pages hi price aur time tay karte hain."],
+      ["content","Text aur photos kaun dega — aap ya main likhu/kheechu?","Content late = project late, sabse aam wajah."],
+      ["domain","Domain aur hosting hai ya naya lena hai? Kiske naam par?","Ownership baad me jhagda ban sakta hai."]
+    ],
+    app:[
+      ["screens","Kitni screens hongi aur main flow kya hai?","Screens se hi estimate banta hai."],
+      ["store","Play Store / App Store par publish kaun karega? Developer account hai?","Store account bina launch ruk sakta hai."],
+      ["login","Login kis se hoga — mobile OTP, Google, ya bina login?","Login ka tareeka cost badal deta hai."]
+    ],
+    design:[
+      ["formats","Final files kis format me chahiye — PNG, PDF, source file?","Format pehle tay ho to dobara kaam nahi padta."],
+      ["revisions","Kitne revision rounds included hain?","Bina limit ke revision kabhi khatm nahi hote."],
+      ["brand","Brand colours/font pehle se hain ya naye banane hain?","Existing brand hai to kaam aadha ho jata hai."]
+    ],
+    content:[
+      ["words","Kitne words / kitne pieces chahiye?","Quantity bina price guess hoga."],
+      ["tone","Tone kaisa ho — formal, friendly, Hinglish? Example hai?","Tone galat = pura rewrite."],
+      ["deadline2","Har piece ki deadline kya hai?","Ek saath ya batch me, plan badal jata hai."]
+    ],
+    general:[
+      ["scope","Exact deliverables ki list kya hai — kya-kya banega?","List bina scope badhta rehta hai."],
+      ["content","Zaroori material (text/photo/data) kaun dega?","Material late = delivery late."]
+    ]
+  };
+  function detectType(confirmedLabels, norm){
+    if(confirmedLabels.indexOf("Mobile app")>-1) return "app";
+    if(confirmedLabels.indexOf("Logo / branding design")>-1) return "design";
+    if(confirmedLabels.indexOf("Content writing")>-1) return "content";
+    if(confirmedLabels.indexOf("Website")>-1||confirmedLabels.indexOf("E-commerce store")>-1) return "website";
+    if(/\b(app|android|ios)\b/.test(norm)) return "app";
+    if(/\b(logo|design|poster|banner)\b/.test(norm)) return "design";
+    if(/\b(content|article|likhna)\b/.test(norm)) return "content";
+    return "general";
+  }
+  function analyse(raw){
+    var text = String(raw||"").trim();
+    var norm = normalize(text);
+    var sents = sentences(text), normSents = sents.map(normalize);
+    var confirmed=[], notWanted=[], unclear=[], conflicts=[], missing=[], questions=[];
+    var seenPos={}, seenNeg={};
+    ITEMS.forEach(function(it){
+      var label=it[0], re=new RegExp(it[1].source,"g"), m, pos=false, neg=false;
+      while((m=re.exec(norm))!==null){
+        if(isNegated(norm, m.index, m[0].length)) neg=true; else pos=true;
+        if(m.index===re.lastIndex) re.lastIndex++;
+      }
+      if(pos&&neg){
+        conflicts.push({label:label+" — chahiye bhi, mana bhi", why:"Ek jagah manga gaya hai, dusri jagah mana. Client se ek baar confirm karo, warna galat banega.", evidence:findEvidence(sents,normSents,it[1])});
+        seenNeg[label]=true;
+      } else if(pos){
+        confirmed.push({label:label, kind:it[2], evidence:findEvidence(sents,normSents,it[1])}); seenPos[label]=true;
+      } else if(neg){
+        notWanted.push({label:label, evidence:findEvidence(sents,normSents,it[1])}); seenNeg[label]=true;
+      }
+    });
+    VAGUE.forEach(function(v){
+      if(v[1].test(norm)) unclear.push({label:v[0], why:v[2], evidence:findEvidence(sents,normSents,v[1])});
+    });
+    var budget = money(norm), dl = deadline(norm);
+    var pagesM = norm.match(/\b(\d+)\s*(pages?|screens?|page)\b/);
+    if(budget) confirmed.push({label:"Budget: ₹"+budget.toLocaleString("en-IN"), kind:"constraint", evidence:findEvidence(sents,normSents,/(₹|rs|budget|lakh|hazar)/)});
+    if(dl) confirmed.push({label:"Deadline: "+dl.text, kind:"constraint", evidence:findEvidence(sents,normSents,/(din|hafte|mahine|kal tak|days?|weeks?)/)});
+    if(pagesM) confirmed.push({label:"Scope size: "+pagesM[1]+" "+pagesM[2], kind:"constraint", evidence:findEvidence(sents,normSents,/\d+\s*(pages?|screens?)/)});
+    var type = detectType(confirmed.map(function(c){return c.label;}), norm);
+    /* contradictions */
+    var has=function(re){return re.test(norm);};
+    if(has(/\b(jaldi|asap|urgent|turant)\b/) && has(/\b(no rush|koi jaldi nahi|aaram se|time hai)\b/))
+      conflicts.push({label:"Jaldi bhi, “no rush” bhi", why:"Deadline ek hi ho sakti hai — exact date poochho.", evidence:""});
+    if(has(/\b(sasta|budget kam|cheap)\b/) && has(/\b(premium|best quality|sab kuch|unlimited)\b/))
+      conflicts.push({label:"Budget kam + premium/sab kuch", why:"Kam budget me premium scope nahi aata — pehle kya cut hoga, ye tay karo.", evidence:""});
+    if(seenPos["Online ordering"] && !seenPos["Online payment"] && !seenPos["Cash on delivery"] && !seenNeg["Online payment"])
+      missing.push({key:"paymethod", label:"Order ka payment kaise hoga?", why:"Online order hai par payment ka tareeka nahi bola gaya — UPI, card, ya cash on delivery?"});
+    if(seenNeg["Online payment"] && seenPos["Online ordering"])
+      conflicts.push({label:"Online order hai, online payment mana hai", why:"To payment cash/WhatsApp par hoga? Confirm karke brief me likho.", evidence:""});
+    if(has(/\bunlimited\b/) && has(/\b(sasta|budget kam|fixed budget)\b/))
+      conflicts.push({label:"Unlimited + fixed/kam budget", why:"Unlimited kaam fixed price me nahi hota — limit likho.", evidence:""});
+    /* missing core decisions */
+    var deliverables = confirmed.filter(function(c){return c.kind==="deliverable";});
+    if(!deliverables.length) missing.push({key:"deliverable", label:"Banana kya hai — website, app, design, content?", why:"Deliverable hi clear nahi, to quote banana guess hoga."});
+    if(!budget) missing.push({key:"budget", label:"Budget kitna hai (figure me)?", why:"“Kam hai” se price nahi banta; range bhi chalegi."});
+    if(!dl) missing.push({key:"deadline", label:"Exact deadline kya hai (date)?", why:"“Jaldi” date nahi hoti; late ka jhagda yahi se hota hai."});
+    if(!has(/\b(main dunga|main dungi|hum denge|content ready|photos ready|text ready|material ready|data dunga)\b/) && !has(/\b(content|photos?|text|material)\b[^.]{0,25}\b(aap|tum|khud)\b/))
+      missing.push({key:"content", label:"Content/photos kaun dega?", why:"Sabse zyada delay yahi se aata hai."});
+    if(!has(/\b(approve|approval|final decision|main decide|owner|manager)\b/))
+      missing.push({key:"approver", label:"Final approve kaun karega?", why:"Approver alag nikla to pura kaam palat sakta hai."});
+    TYPE_QUESTIONS[type].forEach(function(q){
+      if(missing.some(function(x){return x.key===q[0];})) return;
+      if(q[0]==="pages"&&pagesM) return;
+      missing.push({key:q[0], label:q[1], why:q[2]});
+    });
+    /* questions: blocking first, cap 6 */
+    var order=["deliverable","budget","deadline","paymethod","content","approver"];
+    var sorted = missing.slice().sort(function(a,b){
+      var ia=order.indexOf(a.key), ib=order.indexOf(b.key);
+      return (ia<0?99:ia)-(ib<0?99:ib);
+    });
+    questions = sorted.slice(0,6).map(function(m,i){
+      return {n:i+1, text:m.label, why:m.why, level: order.indexOf(m.key)>-1&&order.indexOf(m.key)<4 ? "Blocking" : (i<4?"Important":"Nice-to-have")};
+    });
+    /* readiness */
+    var checks=[deliverables.length>0, !!budget, !!dl, !!pagesM||type==="design"||type==="content",
+      !missing.some(function(m){return m.key==="content";}),
+      !missing.some(function(m){return m.key==="approver";}),
+      conflicts.length===0, unclear.length<=1];
+    var score = Math.round(checks.filter(Boolean).length/checks.length*100);
+    var assumptions = [];
+    if(type==="website") assumptions.push("Mobile-first design (zyada visitors phone par aate hain)");
+    if(type==="website"&&!seenPos["Contact form"]&&!seenNeg["Contact form"]) assumptions.push("Ek contact/enquiry section shamil hoga");
+    if(type==="app") assumptions.push("Pehle Android version, iOS baad me");
+    if(type==="design") assumptions.push("2 revision rounds included honge");
+    if(type==="content") assumptions.push("Ek revision round included hoga");
+    if(!seenPos["Maintenance / support"]) assumptions.push("Delivery ke baad 7 din bug-fix support free hoga");
+    assumptions.push("Payment: 50% advance, 50% delivery par");
+    return {text:text, type:type, confirmed:confirmed, notWanted:notWanted, unclear:unclear,
+      missing:missing, conflicts:conflicts, questions:questions, score:score,
+      budget:budget, deadline:dl, assumptions:assumptions};
+  }
+  function briefText(r, confirmedAssumptions, rejectedAssumptions, answers){
+    var L=[];
+    L.push("PROJECT BRIEF (draft — client confirmation pending)");
+    L.push("");
+    L.push("Original request: \""+r.text+"\"");
+    L.push("");
+    L.push("CONFIRMED (client ne kaha):");
+    if(r.confirmed.length) r.confirmed.forEach(function(c){L.push("- "+c.label);});
+    else L.push("- (abhi kuch confirm nahi)");
+    if(confirmedAssumptions&&confirmedAssumptions.length){
+      L.push(""); L.push("CONFIRMED ASSUMPTIONS (freelancer ne confirm kiye):");
+      confirmedAssumptions.forEach(function(a){L.push("- "+a);});
+    }
+    if(answers&&answers.length){
+      L.push(""); L.push("CLIENT ANSWERS:");
+      answers.forEach(function(a){L.push("- "+a.q+" → "+a.a);});
+    }
+    L.push(""); L.push("NOT WANTED / OUT OF SCOPE:");
+    var nw=r.notWanted.map(function(x){return x.label;}).concat(rejectedAssumptions||[]);
+    if(nw.length) nw.forEach(function(x){L.push("- "+x);}); else L.push("- (kuch mana nahi kiya gaya)");
+    L.push(""); L.push("TO BE CONFIRMED:");
+    if(r.missing.length) r.missing.forEach(function(m){L.push("- "+m.label);});
+    else L.push("- (sab core faisle ho gaye)");
+    if(r.conflicts.length){ L.push(""); L.push("CONTRADICTIONS TO RESOLVE:");
+      r.conflicts.forEach(function(c){L.push("- "+c.label);}); }
+    L.push(""); L.push("Readiness: "+r.score+"% — "+(r.score>=75?"quote dena safe hai":"quote se pehle blocking sawal poochho"));
+    return L.join("\n");
+  }
+  return {analyse:analyse, briefText:briefText, normalize:normalize};
+})();
+if(typeof module!=="undefined"&&module.exports){module.exports=BriefCheck;}
+</script>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var SAMPLES=[
+ ["Bakery (Hinglish)","Bhaiya ek website chahiye bakery ke liye, modern si, online order bhi ho jaye, jaldi chahiye, budget kam hai."],
+ ["Blog nahi chahiye","Ek website banana hai coaching ke liye. Blog nahi chahiye, gallery mat dalna. Contact form aur WhatsApp chat button chahiye. Budget ₹15,000 hai, 2 hafte me chahiye."],
+ ["Hindi (Devanagari)","मुझे दुकान के लिए वेबसाइट चाहिए। ऑनलाइन ऑर्डर भी हो जाए। बजट कम है, जल्दी चाहिए। ब्लॉग नहीं चाहिए।"],
+ ["Contradiction","Premium website chahiye, sab kuch ho, unlimited pages, lekin budget kam hai sasta wala. ASAP chahiye par koi jaldi nahi, aaram se karna. Online order hoga lekin online payment nahi chahiye."],
+ ["Clear request","5 page ki website chahiye clinic ke liye: home, about, services, gallery, contact form. Budget ₹25,000, deadline 10 din. Content aur photos main dunga. Final approve main hi karunga. Domain hosting bhi setup karna hai."]
+];
+var state={r:null, confA:[], rejA:[], answers:[]};
+SAMPLES.forEach(function(s){
+  var b=document.createElement("button"); b.type="button"; b.textContent=s[0];
+  b.onclick=function(){$("input").value=s[1]; run();};
+  $("samples").appendChild(b);
+});
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function liList(el, items, render, emptyMsg){
+  el.innerHTML = items.length ? items.map(render).join("") : '<li class="empty">'+esc(emptyMsg)+"</li>";
+}
+function run(){
+  var text=$("input").value.trim();
+  if(!text){$("scoreLine").textContent="Pehle request paste karo ya sample chuno.";return;}
+  state.r=BriefCheck.analyse(text); state.confA=[]; state.rejA=[];
+  render();
+  try{localStorage.setItem("briefcheck-draft",text);}catch(e){}
+}
+function render(){
+  var r=state.r; if(!r)return;
+  $("scoreNum").textContent=r.score+"%";
+  $("ring").style.background="conic-gradient(var(--brand) "+(r.score*3.6)+"deg,#d7e0ea 0deg)";
+  $("scoreLine").textContent = r.score>=75 ? "Quote dena safe hai — core faisle clear hain." :
+    r.score>=45 ? "Abhi quote mat do — blocking sawal pehle poochho." : "Bahut vague hai — pehle sawal, phir quote.";
+  $("scoreSub").textContent = r.confirmed.length+" confirmed · "+r.unclear.length+" unclear · "+r.missing.length+" missing · "+r.conflicts.length+" contradiction";
+  liList($("confirmed"),r.confirmed,function(c){
+    return "<li><span class='tag t-ok'>CONFIRMED</span><b>"+esc(c.label)+"</b>"+
+      (c.evidence?"<span class='ev'>Client ke shabd: “"+esc(c.evidence)+"”</span>":"")+"</li>";
+  },"Abhi kuch confirm nahi hua — request me deliverable/feature saaf likha hai?");
+  liList($("notWanted"),r.notWanted,function(c){
+    return "<li><span class='tag t-no'>NOT WANTED</span><b>"+esc(c.label)+"</b>"+
+      (c.evidence?"<span class='ev'>Client ke shabd: “"+esc(c.evidence)+"”</span>":"")+"</li>";
+  },"Client ne kuch mana nahi kiya.");
+  liList($("unclear"),r.unclear,function(c){
+    return "<li><span class='tag t-warn'>UNCLEAR</span><b>"+esc(c.label)+"</b><span class='ev'>"+esc(c.why)+"</span></li>";
+  },"Koi vague shabd nahi mila. Badhiya!");
+  liList($("missing"),r.missing,function(c){
+    return "<li><span class='tag t-bad'>MISSING</span><b>"+esc(c.label)+"</b><span class='ev'>"+esc(c.why)+"</span></li>";
+  },"Core faisle sab ho gaye hain.");
+  liList($("conflicts"),r.conflicts,function(c){
+    return "<li><span class='tag t-bad'>CLASH</span><b>"+esc(c.label)+"</b><span class='ev'>"+esc(c.why)+"</span></li>";
+  },"Koi contradiction nahi mila.");
+  $("assumptions").innerHTML = r.assumptions.map(function(a,i){
+    var done = state.confA.indexOf(a)>-1 ? " ✅ confirmed" : state.rejA.indexOf(a)>-1 ? " 🚫 rejected" : "";
+    return "<li><span class='tag t-info'>SUGGESTION</span>"+esc(a)+"<b>"+done+"</b>"+
+      "<div class='row'><button class='small' data-conf='"+i+"'>Confirm</button>"+
+      "<button class='small' data-rej='"+i+"'>Reject</button></div></li>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-conf]"),function(b){
+    b.onclick=function(){var a=r.assumptions[+b.getAttribute("data-conf")];
+      state.rejA=state.rejA.filter(function(x){return x!==a;});
+      if(state.confA.indexOf(a)<0)state.confA.push(a); render();};
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-rej]"),function(b){
+    b.onclick=function(){var a=r.assumptions[+b.getAttribute("data-rej")];
+      state.confA=state.confA.filter(function(x){return x!==a;});
+      if(state.rejA.indexOf(a)<0)state.rejA.push(a); render();};
+  });
+  liList($("questions"),r.questions,function(q){
+    return "<li><span class='tag "+(q.level==="Blocking"?"t-bad":q.level==="Important"?"t-warn":"t-info")+"'>"+q.level.toUpperCase()+"</span><b>"+q.n+". "+esc(q.text)+"</b><span class='qwhy'>Kyun: "+esc(q.why)+"</span></li>";
+  },"Koi sawal baki nahi — brief ready hai.");
+  var items=r.confirmed.filter(function(c){return c.kind!=="constraint";}).map(function(c){return c.label;})
+    .concat(state.confA);
+  $("checklist").innerHTML = items.length ? items.map(function(x){
+    return "<li><input type='checkbox' aria-label='done'><span>"+esc(x)+"</span></li>";
+  }).join("") : "<li class='empty'>No deliverables confirmed yet — pehle client se confirm karo.</li>";
+  $("briefOut").value=BriefCheck.briefText(r,state.confA,state.rejA,state.answers);
+  $("original").textContent="“"+r.text+"”";
+}
+function copyText(t,btn){
+  function done(){var o=btn.textContent;btn.textContent="Copy ho gaya ✓";setTimeout(function(){btn.textContent=o;},1600);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallback();});}
+  else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");}catch(e){}document.body.removeChild(ta);done();}
+}
+$("analyseBtn").onclick=run;
+$("clearBtn").onclick=function(){$("input").value="";state={r:null,confA:[],rejA:[],answers:[]};
+  ["confirmed","notWanted","unclear","missing","conflicts","assumptions","questions","checklist"].forEach(function(id){$(id).innerHTML="";});
+  $("briefOut").value="";$("original").textContent="—";$("scoreNum").textContent="–";
+  $("scoreLine").textContent="Request paste karke “Brief banao” dabao.";$("scoreSub").textContent="";};
+$("copyBrief").onclick=function(){copyText($("briefOut").value,this);};
+$("printBtn").onclick=function(){window.print();};
+$("copyQuestions").onclick=function(){
+  if(!state.r)return;
+  var t="Namaste! Kaam shuru karne se pehle kuch cheezein confirm kar dijiye, taaki sahi price aur time bata saku:\n"+
+    state.r.questions.map(function(q){return q.n+". "+q.text;}).join("\n")+"\nDhanyavaad!";
+  copyText(t,this);
+};
+/* shareable client-answer link: questions encoded in URL hash, answers return as code */
+function enc(obj){return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function dec(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return JSON.parse(decodeURIComponent(escape(atob(s))));}
+$("shareLink").onclick=function(){
+  if(!state.r||!state.r.questions.length){alert("Pehle brief banao — sawal honge tabhi link banega.");return;}
+  var link=location.href.split("#")[0]+"#q="+enc(state.r.questions.map(function(q){return q.text;}));
+  var box=$("shareBox");box.classList.remove("hidden");box.value=link;box.select();
+  copyText(link,this);
+};
+$("importBtn").onclick=function(){
+  var v=$("importBox").value.trim(); if(!v)return;
+  try{
+    var code=v.indexOf("#a=")>-1?v.split("#a=")[1]:v;
+    var ans=dec(code);
+    if(!Array.isArray(ans))throw new Error("bad");
+    state.answers=ans.filter(function(a){return a&&a.q&&a.a;});
+    if(state.r)render();
+    alert(state.answers.length+" jawab brief me jud gaye.");
+  }catch(e){alert("Ye code samajh nahi aaya — client se mila poora code/link paste karo.");}
+};
+/* client mode: opened via #q= link */
+(function(){
+  if(location.hash.indexOf("#q=")!==0)return;
+  var qs; try{qs=dec(location.hash.slice(3));}catch(e){return;}
+  if(!Array.isArray(qs)||!qs.length)return;
+  $("appGrid").classList.add("hidden");
+  var box=$("clientMode");box.classList.remove("hidden");
+  box.innerHTML="<h2>Namaste! Kuch sawalon ke jawab de dijiye</h2>"+
+    "<p class='empty'>Ye jawab seedha freelancer ko jayenge taaki sahi price aur time mil sake. Koi login nahi chahiye.</p>"+
+    qs.map(function(q,i){return "<h3>"+(i+1)+". "+esc(q)+"</h3><input type='text' id='ans"+i+"' placeholder='Apna jawab likhiye'>";}).join("")+
+    "<div class='row'><button class='primary' id='makeCode'>Jawab ka code banao</button></div>"+
+    "<p class='empty'>Code banne par use copy karke freelancer ko bhej dijiye (WhatsApp par).</p>"+
+    "<textarea id='codeOut' class='hidden' readonly></textarea>";
+  $("makeCode").onclick=function(){
+    var ans=qs.map(function(q,i){return {q:q,a:($("ans"+i).value||"").trim()};}).filter(function(a){return a.a;});
+    if(!ans.length){alert("Kam se kam ek jawab likhiye.");return;}
+    var out=$("codeOut");out.classList.remove("hidden");
+    out.value=location.href.split("#")[0]+"#a="+enc(ans);out.select();
+    copyText(out.value,this);
+  };
+})();
+/* restore draft */
+try{var d=localStorage.getItem("briefcheck-draft");if(d&&location.hash.indexOf("#q=")!==0){$("input").value=d;run();}}catch(e){}
+</script>
+</body>
+</html>
