@@ -2,6 +2,9 @@
 
 Team: **abhiyadavj2006** (solo) · Abhi Yadav · abhiyadavj2006@gmail.com
 
+**Live (no sign-in):** https://abhiyadavj2006-del.github.io/briefcheck/
+**Repository:** https://github.com/abhiyadavj2006-del/briefcheck
+
 **Problem:** Build a system that turns vague project requests into clear briefs,
 highlighting confirmed requirements, missing details, and client questions.
 
@@ -31,7 +34,9 @@ never said is invented: a point is Confirmed only when the client's words match 
 ## Tech
 Single-file HTML/CSS/vanilla JavaScript. Deterministic rule-based engine (no AI
 guessing), runs entirely in the browser — no backend, no login, no data leaves
-the device. Hostable anywhere static (GitHub Pages planned).
+the device. Hosted static on GitHub Pages (link above, opens without sign-in).
+Cost: ₹0 — no paid APIs, no server. Excludes: custom domain (not used),
+paid hosting/support plans (not needed for this build).
 
 ## Disclosure (per problem-statement rules)
 A prior prototype in the same problem area exists (BriefReady — CodeAstra Top 50
@@ -41,9 +46,13 @@ Round 1 were reused. AI assistance was used during development and is disclosed
 here, as the rules require.
 
 ## Testing
-21 engine assertions (bakery Hinglish, negation exclusion from Confirmed AND
-checklist, Devanagari, contradictions, clear request, design/app types, lakh
-budget, empty input, positive+negative conflict) — 21 pass / 0 fail.
+33 engine assertions in `engine-tests.js` (run `node engine-tests.js`; it
+extracts the engine from `index.html` so tests match the shipped file):
+bakery Hinglish, negation exclusion from Confirmed AND checklist,
+pseudo-negation, Hinglish spelling variants, Devanagari, contradictions,
+objective/audience, clear request scoring 100%, design/app/content types,
+lakh/hazar budget, empty input, positive+negative conflict, vague phrases
+— 33 pass / 0 fail (re-audited 21 Dec 2026).
 Served locally: home 200, broken route 404; headless-Chrome checks at desktop
 1280px and mobile 500px (no horizontal overflow), sample click-through,
 assumption confirm, share-link generation, and client-answer mode verified.
